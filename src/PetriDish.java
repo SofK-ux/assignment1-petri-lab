@@ -51,4 +51,75 @@ public class PetriDish {
             slots[i].eat(portion);
         }
     }
+    public int tick(){
+        tickNumber++;
+        int before = count;
+        for(int i = 0; i < before; i++){
+            slots[i].live();
+        }
+        int numOfDaughters = 0;
+        for(int i = 0; i < before; i++){
+            Microbe daughter = slots[i].divide();
+            if(daughter != null && add(daughter)){
+                numOfDaughters++;
+            }
+        }
+        return numOfDaughters;
+    }
+    public int countAlive(){
+        int numAlive = 0;
+        for(int i = 0; i < count; i++){
+            if(slots[i].isAlive()){
+                numAlive++;
+            }
+        }
+        return numAlive;
+    }
+    public Microbe strongest(){
+        Microbe strongestM = null;
+        for(int i = 0; i < count; i++){
+            if (slots[i].isAlive()){
+                if(strongestM == null || slots[i].getEnergy() > strongestM.getEnergy()){
+                    strongestM = slots[i];
+                }
+            }
+        }
+        return strongestM;
+    }
+    public double averageEnergy(){
+        if(countAlive() == 0){
+            return 0.0;
+        }else{
+            int sum = 0;
+            for(int i = 0; i < count; i++){
+                sum += slots[i].getEnergy();
+            }
+            return (double) sum / countAlive();
+        }
+    }
+    public int removeDead(){
+        int lastAlive = 0;
+        for (int i = 0; i < count; i++) {
+            if (slots[i].isAlive()) {
+                slots[lastAlive] = slots[i];
+                lastAlive++;
+            }
+        }
+        int removed = count - lastAlive;
+        for (int i = lastAlive; i < count; i++) {
+            slots[i] = null;
+        }
+        count = lastAlive;
+        return removed;
+    }
+    public void printReport() {
+        System.out.println("=== " + label + " | Tick: " + tickNumber + " | Alive: " + countAlive() + " | Count: " + count + "/" + getCapacity() + " ===");
+        for (int i = 0; i < count; i++) {
+            System.out.println(slots[i].toString());
+        }
+    }
+    @Override
+    public String toString() {
+        return label + ": " + count + "/" + getCapacity() + ", alive: " + countAlive() + ", average energy: " + String.format("%.1f", averageEnergy());
+    }
 }
